@@ -1,13 +1,13 @@
-#include "../include/Channel.h"
-#include "../include/Eventloop.h"
+#include "Channel.h"
+#include "EventLoop.h"
 
 Channel::Channel(){
 
 }
 
 Channel::Channel(EventLoop *loop, const int fd): m_loop(loop), m_fd(fd){
-    m_events = 0;
-    m_revents = 0;
+    m_listen_events = 0;
+    m_ready_events = 0;
     m_inEpoll = false;
 }
 
@@ -16,25 +16,30 @@ Channel::~Channel(){
 }
 
 void Channel::handleEvent(){
-    m_loop->addThread(m_callback);
+    //m_loop->addThread(m_callback);
     // m_callback();
 }
 
 void Channel::enableReading(){
-    m_events = EPOLLIN | EPOLLET;
+    m_listen_events = EPOLLIN | EPOLLPRI;
     m_loop->updateChannel(this);
+}
+
+void Channel::useET() {
+  m_listen_events |= EPOLLET;
+  m_loop->updateChannel(this);
 }
 
 int Channel::getFd(){
     return m_fd;
 }
 
-uint32_t Channel::getEvents(){
-    return m_events;
+uint32_t Channel::getListenEvents(){
+    return m_listen_events;
 }
 
-uint32_t Channel::getRevents(){
-    return m_revents;
+uint32_t Channel::getReadyEvents(){
+    return m_ready_events;
 }
 
 bool Channel::getInEpoll(){
@@ -46,10 +51,10 @@ void Channel::setInEpoll(){
 }
 
 
-void Channel::setRevents(uint32_t ev){
-    m_revents = ev;
+void Channel::setReadyEvents(uint32_t event){
+    m_ready_events = event;
 }
 
-void Channel::setCallback(std::function<void()> cb){
-    m_callback = cb;
+void Channel::setCallback(std::function<void()> callback){
+    m_callback = callback;
 }

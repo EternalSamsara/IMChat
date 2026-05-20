@@ -9,12 +9,12 @@ public:
     Socket(int fd);
     ~Socket();
 
-    void bind(InetAddress* addr);
-    void listen();
-    void setnonblocking();
+    void bindAddr(InetAddress* addr);
+    void listenSocket();
+    int acceptConn(InetAddress* addr);
 
-    int accept(InetAddress* addr);
-
+    void setNonBlocking();
+    bool IsNonBlocking();
     int getFd();
 private:
     int m_fd;

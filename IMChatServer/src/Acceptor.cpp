@@ -1,37 +1,38 @@
-#include "../include/Acceptor.h"
-#include "../include/InetAddress.h"
-#include "../include/Socket.h"
-#include "../include/EventLoop.h"
-#include "../include/Channel.h"
-#include "../include/Server.h"
+#include "Acceptor.h"
+#include "InetAddress.h"
+#include "Socket.h"
+#include "EventLoop.h"
+#include "Channel.h"
+#include "Server.h"
+#include "util.h"
 
-Acceptor::Acceptor(EventLoop *loop): m_loop(loop){
-    m_sock = new Socket();
-    InetAddress *addr = new InetAddress("192.168.200.128", 23333);
-    m_sock->bind(addr);
-    m_sock->listen();
-    m_sock->setnonblocking();
+Acceptor::Acceptor(EventLoop *loop) {
+    m_server_sock = new Socket();
+    InetAddress *addr = new InetAddress("192.168.75.129", 23333);
+    m_server_sock->bindAddr(addr);
+    m_server_sock->listenSocket();
+    m_server_sock->setNonBlocking();
 
-    m_acceptChnl = new Channel(m_loop, m_sock->getFd());
+    m_acceptChannnel = new Channel(loop, m_server_sock->getFd());
     std::function<void()> callback = std::bind(&Acceptor::acceptConnection, this);
-    m_acceptChnl->setCallback(callback);
-    m_acceptChnl->enableReading();
+    m_acceptChannnel->setCallback(callback);
+    m_acceptChannnel->enableReading();
 
     delete addr;
 }
 
 Acceptor::~Acceptor(){
-    delete m_sock;
-    delete m_acceptChnl;
+    delete m_server_sock;
+    delete m_acceptChannnel;
 }
 
 void Acceptor::acceptConnection(){
-    InetAddress *clntAddr = new InetAddress();
-    Socket *clntSock = new Socket(serv_sock->accept(clnt_addr));
-    printf("New client fd %d! IP: %s Port: %d\n", clntSock->getFd(), inet_ntoa(clnt_addr->addr.sin_addr), ntohs(clnt_addr->addr.sin_port));
-    clntSock->setnonblocking();  //新接受到的连接设置为非阻塞式
-    m_callback(clntSock);
-    delete clntAddr;
+    InetAddress *clientAddr = new InetAddress();
+    Socket *clientSock = new Socket(m_server_sock->acceptConn(clientAddr));
+    printf("New client fd %d! IP: %s Port: %d\n", clientSock->getFd(), inet_ntoa(clientAddr->m_addr.sin_addr), ntohs(clientAddr->m_addr.sin_port));
+    clientSock->setNonBlocking();
+    m_callback(clientSock);
+    delete clientAddr;
 }
 
 void Acceptor::setCallback(std::function<void(Socket*)> callback){

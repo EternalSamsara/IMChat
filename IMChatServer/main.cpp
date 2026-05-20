@@ -1,10 +1,10 @@
-#include "./include/Eventloop.h"
+#include "./include/EventLoop.h"
 #include "./include/Acceptor.h"
 #include "./include/Server.h"
 
 int main() {
-    EventLoop *eventLoop = new EventLoop();
-    Server *server = new Server(eventLoop);
-    eventLoop->loop();
+    EventLoop *mainReactor = new EventLoop();
+    Server *server = new Server(mainReactor);
+    mainReactor->loop();
     return 0;
 }

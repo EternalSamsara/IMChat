@@ -10,18 +10,31 @@ class Buffer;
 
 class Connection{
 public:
+    enum State {
+        Invalid = 1,
+        Connected,
+        Closed,
+        Failed,
+    };
+
     Connection(EventLoop *loop, Socket *sock);
     ~Connection();
 
-    void echo(int sockfd);
+    void readData();
+    void writeData();
+
+    void readNonBlocking();
     void send(int sockfd);
     void setCallback(std::function<void(Socket*)> callback);
+
 private:
     EventLoop *m_loop;
     Socket *m_sock;
     Channel *m_channel;
-    Buffer *m_readBuffer;
-    std::function<void(Socket*)> m_deleteCallback;
+    Buffer *m_read_buffer{nullptr};
+    Buffer *m_write_buffer{nullptr};
+    State m_state;
+    std::function<void(Socket*)> m_delete_callback;
 };
 
 #endif

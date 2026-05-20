@@ -14,15 +14,14 @@ public:
     Server(EventLoop *loop);
     ~Server();
 
-    void handleReadEvent(int event);
     void newConnection(Socket *sock);
-    void deleteConnection(Socket *sock);
+    void deleteConnection(Socket* sock);
 private:
     EventLoop *m_mainReactor;
     Acceptor *m_acceptor;
     ThreadPool *m_threadPool;
     std::vector<EventLoop*> m_subReactors;
-    std::unordered_map<int, Connection*> m_connections;  // key: socket fd
+    std::unordered_map<int, Connection*> m_connections;
 };
 
 #endif

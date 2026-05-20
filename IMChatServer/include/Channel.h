@@ -13,21 +13,25 @@ public:
     ~Channel();
 
     void handleEvent();
+
     void enableReading();
+    void useET();
 
     int getFd();
-    uint32_t getEvents();
+    uint32_t getListenEvents();
+    uint32_t getReadyEvents();
 
-    uint32_t getRevents();
-    void setRevents(uint32_t ev);
+    void setReadyEvents(uint32_t event);
 
     bool getInEpoll();
     void setInEpoll();
+
+    void setCallback(std::function<void()> callback);
 private:
     EventLoop *m_loop;
     int m_fd;
-    uint32_t m_events;
-    uint32_t m_revents;
+    uint32_t m_listen_events;
+    uint32_t m_ready_events;
     bool m_inEpoll;
     std::function<void()> m_callback;
 };
